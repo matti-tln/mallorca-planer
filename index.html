@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mallorca-Planer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  body{ margin:0; background:#0f2029; }
+  :root{
+    --navy: #1B3B4B;
+    --navy-deep: #122731;
+    --parchment: #F1E9D8;
+    --parchment-dim: #E7DEC9;
+    --ochre: #D9A441;
+    --ochre-deep: #B9822C;
+    --olive: #7A8450;
+    --olive-deep: #5F683C;
+    --brick: #B24C31;
+    --ink: #23303A;
+    --line: rgba(255,255,255,0.14);
+  }
+  *{box-sizing:border-box;}
+  .mp-root{
+    font-family: 'Work Sans', -apple-system, sans-serif;
+    background: var(--navy);
+    color: var(--parchment);
+    padding: 28px 16px 48px;
+    border-radius: 14px;
+    max-width: 880px;
+    margin: 0 auto;
+  }
+  .mp-root *{outline-color: var(--ochre);}
+  .mp-hero{
+    text-align:left;
+    padding: 4px 4px 22px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 26px;
+  }
+  .mp-eyebrow{
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ochre);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .mp-title{
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-weight: 600;
+    font-style: normal;
+    font-size: clamp(28px, 5vw, 42px);
+    line-height: 1.05;
+    margin: 0 0 10px;
+    color: #FBF6EA;
+  }
+  .mp-sub{
+    font-size: 15px;
+    line-height: 1.55;
+    color: #C9D4D6;
+    max-width: 60ch;
+    margin: 0;
+  }
+  .mp-notice{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin-top:14px;
+    font-size:12.5px;
+    color: #E7DEC9;
+    background: rgba(217,164,65,0.12);
+    border: 1px solid rgba(217,164,65,0.35);
+    padding: 6px 10px;
+    border-radius: 8px;
+  }
+
+  .mp-section{ margin-bottom: 34px; }
+  .mp-step{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    margin-bottom: 14px;
+  }
+  .mp-step-num{
+    font-family:'Fraunces', serif;
+    font-size: 13px;
+    font-weight:600;
+    color: var(--navy);
+    background: var(--ochre);
+    width: 22px; height:22px;
+    border-radius: 50%;
+    display:inline-flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .mp-step-title{
+    font-family:'Fraunces', serif;
+    font-size: 19px;
+    font-weight: 600;
+    color: #FBF6EA;
+  }
+  .mp-phase-header{
+    margin: 44px 0 26px;
+    padding-top: 30px;
+    border-top: 1px solid var(--line);
+  }
+  .mp-phase-eyebrow{
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ochre);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .mp-phase-title{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(24px, 4vw, 32px);
+    line-height: 1.1;
+    margin: 0 0 8px;
+    color: #FBF6EA;
+  }
+  .mp-phase-sub{
+    font-size: 14px;
+    line-height: 1.5;
+    color: #C9D4D6;
+    max-width: 60ch;
+    margin: 0;
+  }
+  .mp-card{
+    background: var(--parchment);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 18px 20px;
+    position: relative;
+    overflow:hidden;
+  }
+  .mp-card::before{
+    content:"";
+    position:absolute; top:0; right:0;
+    width: 46px; height:46px;
+    background: radial-gradient(circle at 100% 0%, var(--ochre) 0 40%, transparent 41%);
+    opacity:0.5;
+  }
+  .mp-row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .mp-input, .mp-select{
+    font-family:'Work Sans', sans-serif;
+    font-size: 14px;
+    padding: 9px 11px;
+    border-radius: 7px;
+    border: 1px solid #C9BFA6;
+    background: #FBF6EA;
+    color: var(--ink);
+  }
+  .mp-input:focus, .mp-select:focus, button:focus-visible{
+    outline: 2px solid var(--navy);
+    outline-offset: 1px;
+  }
+  .mp-btn{
+    font-family:'Work Sans', sans-serif;
+    font-weight:600;
+    font-size: 14px;
+    padding: 9px 16px;
+    border-radius: 7px;
+    border: none;
+    cursor:pointer;
+    background: var(--navy);
+    color: #FBF6EA;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .mp-btn:hover{ background: var(--navy-deep); }
+  .mp-btn:active{ transform: scale(0.98); }
+  .mp-btn.ochre{ background: var(--ochre-deep); color:#2A1B08; }
+  .mp-btn.ochre:hover{ background: #9C6E24; }
+  .mp-btn.ghost{
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid #B7AD90;
+  }
+  .mp-btn.ghost:hover{ background: rgba(0,0,0,0.05); }
+  .mp-btn.ghost.on-dark{
+    color: #F1E9D8;
+    border-color: rgba(241,233,216,0.4);
+  }
+  .mp-btn.ghost.on-dark:hover{ background: rgba(241,233,216,0.1); }
+  .mp-btn:disabled{ opacity:0.45; cursor:not-allowed; }
+  .mp-hint{ font-size:12.5px; color:#5B5342; margin-top:8px; }
+
+  .mp-months{ display:flex; gap:20px; flex-wrap:wrap; margin-top:14px; }
+  .mp-month{ flex: 1 1 260px; min-width: 240px; }
+  .mp-month-label{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:15px;
+    margin-bottom:8px;
+    color: var(--navy);
+  }
+  .mp-grid{
+    display:grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .mp-wd{
+    font-size:10.5px;
+    text-align:center;
+    color:#7A7360;
+    font-weight:600;
+    padding-bottom:2px;
+  }
+  .mp-cell{
+    aspect-ratio: 1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:12.5px;
+    border-radius: 6px;
+    position:relative;
+    cursor:pointer;
+    background:#FBF6EA;
+    border: 1px solid #DDD2B4;
+    color: var(--ink);
+    user-select:none;
+  }
+  .mp-cell::after{
+    content:"";
+    position:absolute; bottom:2px; right:2px;
+    width:6px; height:6px;
+    border-radius: 0 0 3px 0;
+    background: rgba(122,132,80,0.35);
+  }
+  .mp-cell.out{ visibility:hidden; cursor:default; }
+  .mp-cell.muted{
+    background: transparent;
+    border-color: transparent;
+    color:#B7AD90;
+    cursor:default;
+  }
+  .mp-cell.muted::after{ display:none; }
+  .mp-cell.unavailable{
+    background: var(--brick);
+    color: #FBF6EA;
+    border-color: var(--brick);
+  }
+  .mp-cell:not(.muted):not(.out):hover{ border-color: var(--navy); }
+  .mp-cell.best{
+    box-shadow: 0 0 0 2px var(--ochre-deep) inset;
+  }
+
+  .mp-legend{ display:flex; gap:16px; flex-wrap:wrap; margin-top:12px; font-size:12.5px; color:#5B5342; }
+  .mp-legend span{ display:inline-flex; align-items:center; gap:6px; }
+  .mp-swatch{ width:12px; height:12px; border-radius:3px; display:inline-block; }
+
+  .mp-heat-cell{
+    aspect-ratio:1;
+    border-radius:6px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:11.5px;
+    font-weight:600;
+    position:relative;
+    border: 1px solid rgba(0,0,0,0.08);
+  }
+  .mp-heat-cell::after{
+    content:"";
+    position:absolute; bottom:2px; right:2px;
+    width:5px; height:5px;
+    border-radius: 0 0 2px 0;
+    background: rgba(0,0,0,0.12);
+  }
+
+  .mp-windows{ display:flex; flex-direction:column; gap:10px; margin-top:14px; }
+  .mp-window{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    background:#FBF6EA;
+    border: 1px solid #DDD2B4;
+    border-radius: 9px;
+    padding: 11px 14px;
+  }
+  .mp-window.rank1{ border-color: var(--ochre-deep); box-shadow: 0 0 0 1px var(--ochre-deep); }
+  .mp-window-dates{ font-weight:600; font-size:14px; }
+  .mp-window-meta{ font-size:12.5px; color:#6B6350; }
+  .mp-window-score{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size: 15px;
+    color: var(--navy);
+    white-space:nowrap;
+  }
+
+  .mp-people{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .mp-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:#FBF6EA;
+    border:1px solid #DDD2B4;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size:13px;
+  }
+  .mp-chip b{ font-weight:600; }
+  .mp-chip .n{ color:#6B6350; font-size:11.5px; }
+
+  .mp-empty{
+    font-size:14px;
+    color:#6B6350;
+    font-style:italic;
+  }
+  .mp-status{ font-size:13px; margin-top:10px; min-height:18px; }
+  .mp-status.ok{ color: var(--olive-deep); font-weight:600; }
+  .mp-status.err{ color: var(--brick); font-weight:600; }
+
+  .mp-global-name{
+    margin-top: 16px;
+  }
+  .mp-global-name label{ font-size:13px; color:#C9D4D6; }
+  .mp-global-name .mp-input{ margin-left:6px; }
+
+  .mp-link-form{ display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end; margin-bottom:16px; }
+  .mp-link-form .mp-field{ display:flex; flex-direction:column; gap:4px; font-size:12.5px; }
+  .mp-link-form input[type="url"]{ width:100%; }
+
+  .mp-filter-row{ display:flex; gap:8px; align-items:center; margin-bottom:12px; font-size:13px; }
+
+  .mp-link-list{ display:flex; flex-direction:column; gap:12px; }
+  .mp-link-card{
+    background:#FBF6EA;
+    border:1px solid #DDD2B4;
+    border-radius:10px;
+    padding:14px 16px;
+    position:relative;
+  }
+  .mp-link-card.top::before{
+    content:"⭐ Top-Vorschlag";
+    position:absolute; top:-10px; left:14px;
+    background: var(--ochre-deep);
+    color:#2A1B08;
+    font-size:10.5px;
+    font-weight:700;
+    padding:2px 8px;
+    border-radius:999px;
+  }
+  .mp-link-head{ display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .mp-link-title{ font-family:'Fraunces', serif; font-weight:600; font-size:16px; color:var(--navy); }
+  .mp-link-title a{ color:var(--navy); text-decoration:none; border-bottom:1px solid var(--ochre-deep); }
+  .mp-link-title a:hover{ color: var(--ochre-deep); }
+  .mp-link-meta{ font-size:12.5px; color:#6B6350; margin-top:3px; }
+  .mp-link-summary{ font-size:12.5px; color:#4A4436; margin-top:6px; line-height:1.5; }
+  .mp-link-tags{ display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .mp-link-tag{
+    font-size:11px; font-weight:600;
+    background: rgba(122,132,80,0.14); color: var(--olive-deep);
+    padding: 2px 8px; border-radius: 999px;
+  }
+  .mp-link-footer{ display:flex; justify-content:space-between; align-items:center; margin-top:12px; flex-wrap:wrap; gap:8px; }
+  .mp-vote-group{ display:flex; gap:6px; }
+  .mp-vote-btn{
+    font-size:13px;
+    padding:5px 10px;
+    border-radius:7px;
+    border:1px solid #DDD2B4;
+    background:#fff;
+    cursor:pointer;
+  }
+  .mp-vote-btn.active{ background: var(--navy); color:#FBF6EA; border-color: var(--navy); }
+  .mp-link-by{ font-size:12.5px; color: var(--olive-deep); font-weight:600; margin-bottom:4px; }
+  .mp-link-added{ font-size:11.5px; color:#8A8267; }
+  .mp-link-actions{ display:flex; gap:10px; align-items:center; }
+  .mp-textlink-btn{
+    font-size:12px; background:none; border:none; color:#8A8267; cursor:pointer; text-decoration:underline;
+    padding:0;
+  }
+  .mp-edit-box{ display:none; gap:8px; flex-wrap:wrap; margin-top:10px; padding-top:10px; border-top:1px dashed #DDD2B4; }
+  .mp-edit-box.open{ display:flex; }
+  .mp-edit-box input{ font-size:12.5px; padding:6px 8px; }
+  .mp-loading-dot{ color:#8A8267; font-style:italic; font-size:12.5px; }
+
+  @media (max-width:520px){
+    .mp-months{ flex-direction:column; }
+    .mp-link-form input[type="url"]{ min-width:100%; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .mp-btn{ transition:none; }
+  }
+</style>
+
+</head>
+<body>
+<div class="mp-root" id="mp-root">
+  <div class="mp-hero">
+    <div class="mp-eyebrow">Mallotze-Trip</div>
+    <h1 class="mp-title">Wann passt es allen?</h1>
+    <p class="mp-sub">Trag deinen Namen ein, markiere die Tage, an denen du im Zeitraum nicht kannst, und speichere. Sobald alle eingetragen haben, zeigt das Tool unten die Fenster mit der besten Überschneidung.</p>
+    <div class="mp-notice">⚠ Alle Eingaben sind für jeden sichtbar, der den Link zu diesem Tool hat — keine Anmeldung nötig.</div>
+    <div class="mp-global-name">
+      <label>Dein Name <input type="text" id="mp-name" class="mp-input" placeholder="z. B. Julia" maxlength="30"></label>
+      <span class="mp-hint" style="margin-top:0;">Gilt für Verfügbarkeit &amp; alle Abstimmungen unten.</span>
+    </div>
+  </div>
+
+  <div class="mp-section">
+    <div class="mp-step"><span class="mp-step-num">1</span><span class="mp-step-title">Zeitraum</span></div>
+    <div class="mp-card">
+      <div class="mp-row">
+        <label style="font-size:13px;">Von <input type="date" id="mp-range-start" class="mp-input"></label>
+        <label style="font-size:13px;">Bis <input type="date" id="mp-range-end" class="mp-input"></label>
+        <button class="mp-btn ghost" id="mp-save-range">Zeitraum aktualisieren</button>
+      </div>
+      <div class="mp-hint">Ändert den Zeitraum für alle. Standard: Mitte Mai – Mitte Juni 2027.</div>
+    </div>
+  </div>
+
+  <div class="mp-section">
+    <div class="mp-step"><span class="mp-step-num">2</span><span class="mp-step-title">Deine Verfügbarkeit</span></div>
+    <div class="mp-card">
+      <div class="mp-row" style="margin-bottom:6px;">
+        <button class="mp-btn ghost" id="mp-load-mine">Meine Tage laden</button>
+      </div>
+      <div class="mp-hint">Klicke Tage an, an denen du <b>nicht</b> kannst. Nochmal klicken macht es rückgängig.</div>
+      <div class="mp-months" id="mp-cal-months"></div>
+      <div class="mp-legend">
+        <span><span class="mp-swatch" style="background:#FBF6EA;border:1px solid #DDD2B4;"></span>verfügbar</span>
+        <span><span class="mp-swatch" style="background:var(--brick);"></span>nicht verfügbar</span>
+      </div>
+      <div class="mp-row" style="margin-top:14px;">
+        <button class="mp-btn ochre" id="mp-save-mine">Verfügbarkeit speichern</button>
+        <button class="mp-btn ghost" id="mp-clear-mine">Meinen Eintrag löschen</button>
+      </div>
+      <div class="mp-status" id="mp-status"></div>
+    </div>
+  </div>
+
+  <div class="mp-section">
+    <div class="mp-step"><span class="mp-step-num">3</span><span class="mp-step-title">Wer hat schon eingetragen</span></div>
+    <div class="mp-card">
+      <div class="mp-people" id="mp-people-list"><span class="mp-empty">Noch niemand eingetragen.</span></div>
+    </div>
+  </div>
+
+  <div class="mp-section">
+    <div class="mp-step"><span class="mp-step-num">4</span><span class="mp-step-title">Überschneidung &amp; beste Fenster</span></div>
+    <div class="mp-card">
+      <div class="mp-row">
+        <label style="font-size:13px;">Reiselänge
+          <select id="mp-length" class="mp-select">
+            <option value="5">5 Tage</option>
+            <option value="7" selected>7 Tage</option>
+            <option value="8">8 Tage</option>
+            <option value="10">10 Tage</option>
+            <option value="14">14 Tage</option>
+          </select>
+        </label>
+        <button class="mp-btn ghost" id="mp-recompute">Neu berechnen</button>
+      </div>
+      <div id="mp-heatmap-wrap" style="margin-top:14px;"></div>
+      <div class="mp-hint" style="margin-top:8px;">Grün = fast alle können, rot = kaum jemand kann.</div>
+      <div class="mp-windows" id="mp-windows"></div>
+    </div>
+  </div>
+
+  <div class="mp-phase-header">
+    <div class="mp-phase-eyebrow">Fincas</div>
+    <h2 class="mp-phase-title">Wohin wollen wir?</h2>
+    <p class="mp-phase-sub">Sammelt Links zu Fincas von den üblichen Buchungsportalen und stimmt gemeinsam ab, welche es werden soll.</p>
+  </div>
+
+  <div class="mp-section">
+    <div class="mp-card">
+      <div class="mp-hint" style="margin-bottom:12px;">Link vom Buchungsportal einfügen. Ort, Gesamtpreis, Schlafzimmer &amp; Betten trägst du über "Details bearbeiten" nach — daraus wird automatisch der Preis pro Person errechnet.</div>
+      <div class="mp-link-form">
+        <div class="mp-field" style="flex:1 1 220px;"><span>Link zur Anzeige</span><input type="url" id="mp-finca-url" class="mp-input" placeholder="https://..."></div>
+        <div class="mp-field" style="flex:1 1 160px;"><span>Kurze Notiz (optional)</span><input type="text" id="mp-finca-note" class="mp-input" placeholder="z. B. hat Pool" maxlength="80"></div>
+        <button class="mp-btn ochre" id="mp-finca-add">Hinzufügen</button>
+      </div>
+      <div class="mp-status" id="mp-finca-status"></div>
+      <div class="mp-link-list" id="mp-finca-list"><span class="mp-empty">Noch keine Fincas vorgeschlagen.</span></div>
+    </div>
+  </div>
+
+  <div class="mp-phase-header">
+    <div class="mp-phase-eyebrow">Flüge</div>
+    <h2 class="mp-phase-title">Wie fliegen wir?</h2>
+    <p class="mp-phase-sub">Vergleicht Flugoptionen ab Köln oder Düsseldorf für Hin- und Rückflug.</p>
+  </div>
+
+  <div class="mp-section">
+    <div class="mp-card">
+      <div class="mp-hint" style="margin-bottom:12px;">Ihr fliegt vermutlich alle ab Köln oder Düsseldorf — je nachdem, welcher Flug am besten passt. Wähl den Abflughafen mit aus, dann lassen sich Vorschläge für beide Flughäfen vergleichen.</div>
+      <div class="mp-link-form">
+        <div class="mp-field" style="flex:1 1 220px;"><span>Link zum Flug</span><input type="url" id="mp-flug-url" class="mp-input" placeholder="https://..."></div>
+        <div class="mp-field" style="flex:1 1 140px;"><span>Abflughafen</span><select id="mp-flug-from" class="mp-select"><option value="">-- wählen --</option><option value="Köln">Köln</option><option value="Düsseldorf">Düsseldorf</option></select></div>
+        <div class="mp-field" style="flex:1 1 160px;"><span>Kurze Notiz (optional)</span><input type="text" id="mp-flug-note" class="mp-input" placeholder="z. B. guter Zeitpunkt" maxlength="80"></div>
+        <button class="mp-btn ochre" id="mp-flug-add">Hinzufügen</button>
+      </div>
+      <div class="mp-status" id="mp-flug-status"></div>
+      <div class="mp-filter-row">
+        <label>Abflughafen <select id="mp-flug-filter" class="mp-select"><option value="">Alle</option></select></label>
+      </div>
+      <div class="mp-link-list" id="mp-flug-list"><span class="mp-empty">Noch keine Flüge vorgeschlagen.</span></div>
+    </div>
+  </div>
+
+  <div class="mp-section" style="margin-bottom:4px;">
+    <div style="border-top:1px solid var(--line); padding-top:16px; text-align:center;">
+      <div id="mp-reset-idle">
+        <button class="mp-textlink-btn" id="mp-reset-all" style="color:#9fb0b3;">Testdaten zurücksetzen</button>
+      </div>
+      <div id="mp-reset-confirm" style="display:none;">
+        <span style="font-size:13px; color:#C9D4D6;">Wirklich alle Verfügbarkeiten, Fincas und Flüge für alle löschen?</span>
+        <div style="margin-top:8px; display:flex; gap:8px; justify-content:center;">
+          <button class="mp-btn ghost on-dark" id="mp-reset-confirm-yes">Ja, alles löschen</button>
+          <button class="mp-btn ghost on-dark" id="mp-reset-confirm-no">Abbrechen</button>
+        </div>
+      </div>
+      <div class="mp-hint" style="color:#9fb0b3; margin-top:4px;">Löscht alle Verfügbarkeiten, Fincas und Flüge für alle — nicht rückgängig zu machen. Der Zeitraum bleibt erhalten.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // ---------- Geteilter Speicher via jsonbin.io statt Claude-Login-Speicher ----------
+  // Dadurch braucht niemand ein Claude-Konto, um dieses Tool zu nutzen.
+  const JSONBIN_ID = '6a5d1295f5f4af5e29a49707';
+  const JSONBIN_KEY = '$2a$10$rWmpnlwf.3NXaWCPTgAmF.R/beM8jVINxF.ZmZ29htbMC1v1MaLrK';
+  const JSONBIN_BASE = 'https://api.jsonbin.io/v3/b/' + JSONBIN_ID;
+
+  let mpCache = null;
+  let mpCacheLoaded = false;
+
+  function stripPlaceholders(rec){
+    // Entfernt die Platzhalter-Struktur, die beim manuellen Anlegen des Bins eingegeben wurde
+    if(rec && typeof rec === 'object'){
+      delete rec.range; delete rec.participants; delete rec.links;
+    }
+    return rec;
+  }
+
+  async function mpFetchBin(){
+    const res = await fetch(JSONBIN_BASE + '/latest', {
+      headers: { 'X-Master-Key': JSONBIN_KEY }
+    });
+    if(!res.ok) throw new Error('jsonbin GET fehlgeschlagen: ' + res.status);
+    const data = await res.json();
+    return stripPlaceholders(data.record || {});
+  }
+
+  async function mpPutBin(record){
+    const res = await fetch(JSONBIN_BASE, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_KEY },
+      body: JSON.stringify(record)
+    });
+    if(!res.ok) throw new Error('jsonbin PUT fehlgeschlagen: ' + res.status);
+    return res.json();
+  }
+
+  async function mpEnsureCache(){
+    if(mpCacheLoaded) return mpCache;
+    try{ mpCache = await mpFetchBin(); }
+    catch(e){ console.error(e); mpCache = {}; }
+    mpCacheLoaded = true;
+    return mpCache;
+  }
+
+  window.storage = {
+    async get(key, shared){
+      await mpEnsureCache();
+      if(Object.prototype.hasOwnProperty.call(mpCache, key)){
+        return { key, value: mpCache[key], shared: !!shared };
+      }
+      return null;
+    },
+    async set(key, value, shared){
+      try{ mpCache = await mpFetchBin(); } catch(e){ await mpEnsureCache(); }
+      mpCache[key] = value;
+      await mpPutBin(mpCache);
+      return { key, value, shared: !!shared };
+    },
+    async delete(key, shared){
+      try{ mpCache = await mpFetchBin(); } catch(e){ await mpEnsureCache(); }
+      const existed = Object.prototype.hasOwnProperty.call(mpCache, key);
+      delete mpCache[key];
+      await mpPutBin(mpCache);
+      return { key, deleted: existed, shared: !!shared };
+    },
+    async list(prefix, shared){
+      await mpEnsureCache();
+      const keys = Object.keys(mpCache).filter(k => !prefix || k.startsWith(prefix));
+      return { keys, prefix, shared: !!shared };
+    }
+  };
+  // ---------- Ende Speicher-Shim ----------
+
+  const WEEKDAYS = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+  const MONTHS_DE = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  const DEFAULT_START = '2027-05-15';
+  const DEFAULT_END = '2027-06-15';
+  const RANGE_KEY = 'trip-range';
+
+  let state = {
+    rangeStart: DEFAULT_START,
+    rangeEnd: DEFAULT_END,
+    myUnavailable: new Set(),
+    participants: {}, // key -> {displayName, unavailable:Set}
+  };
+
+  function el(id){ return document.getElementById(id); }
+  function parseISO(s){ return new Date(s+'T00:00:00'); }
+  function toISO(d){ return d.toISOString().slice(0,10); }
+  function addDays(d,n){ const r = new Date(d); r.setDate(r.getDate()+n); return r; }
+  function fmtShort(iso){
+    const d = parseISO(iso);
+    return d.getDate()+'.'+(d.getMonth()+1)+'.';
+  }
+  function keyFor(name){ return name.trim().toLowerCase().replace(/\s+/g,'_'); }
+
+  function setStatus(msg, kind, targetId){
+    const s = el(targetId || 'mp-status');
+    if(!s) return;
+    s.textContent = msg;
+    s.className = 'mp-status' + (kind ? ' '+kind : '');
+    if(msg){ setTimeout(()=>{ if(s.textContent===msg){ s.textContent=''; s.className='mp-status'; } }, 4000); }
+  }
+
+  async function loadRange(){
+    try{
+      const res = await window.storage.get(RANGE_KEY, true);
+      if(res && res.value){
+        const v = JSON.parse(res.value);
+        state.rangeStart = v.start; state.rangeEnd = v.end;
+      } else {
+        await window.storage.set(RANGE_KEY, JSON.stringify({start: DEFAULT_START, end: DEFAULT_END}), true);
+      }
+    } catch(e){
+      // key not present yet — keep defaults, try to seed it
+      try{ await window.storage.set(RANGE_KEY, JSON.stringify({start: DEFAULT_START, end: DEFAULT_END}), true); }
+      catch(e2){ console.error('range seed failed', e2); }
+    }
+    el('mp-range-start').value = state.rangeStart;
+    el('mp-range-end').value = state.rangeEnd;
+  }
+
+  async function saveRange(){
+    const s = el('mp-range-start').value, en = el('mp-range-end').value;
+    if(!s || !en || s >= en){ setStatus('Ungültiger Zeitraum.', 'err'); return; }
+    try{
+      await window.storage.set(RANGE_KEY, JSON.stringify({start:s, end:en}), true);
+      state.rangeStart = s; state.rangeEnd = en;
+      renderCalendar();
+      await loadParticipants();
+      recomputeOverlap();
+      setStatus('Zeitraum aktualisiert für alle.', 'ok');
+    } catch(e){ console.error(e); setStatus('Konnte Zeitraum nicht speichern.', 'err'); }
+  }
+
+  async function loadParticipants(){
+    state.participants = {};
+    try{
+      const listRes = await window.storage.list('person:', true);
+      const keys = (listRes && listRes.keys) || [];
+      for(const k of keys){
+        try{
+          const r = await window.storage.get(k, true);
+          if(r && r.value){
+            const v = JSON.parse(r.value);
+            state.participants[k] = { displayName: v.displayName, unavailable: new Set(v.unavailable||[]) };
+          }
+        } catch(e){ /* skip broken entry */ }
+      }
+    } catch(e){ /* no entries yet */ }
+    renderPeopleList();
+  }
+
+  function renderPeopleList(){
+    const wrap = el('mp-people-list');
+    const entries = Object.values(state.participants);
+    if(entries.length===0){
+      wrap.innerHTML = '<span class="mp-empty">Noch niemand eingetragen.</span>';
+      return;
+    }
+    wrap.innerHTML = entries.map(p=>{
+      return `<span class="mp-chip"><b>${escapeHtml(p.displayName)}</b><span class="n">${p.unavailable.size} Tag(e) nicht verfügbar</span></span>`;
+    }).join('');
+  }
+
+  function escapeHtml(s){
+    return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function getDatesInRange(){
+    const start = parseISO(state.rangeStart), end = parseISO(state.rangeEnd);
+    const dates = [];
+    let cur = start;
+    while(cur <= end){ dates.push(new Date(cur)); cur = addDays(cur,1); }
+    return dates;
+  }
+
+  function renderCalendar(){
+    const wrap = el('mp-cal-months');
+    wrap.innerHTML = '';
+    const dates = getDatesInRange();
+    if(dates.length===0) return;
+    const inRangeSet = new Set(dates.map(d=>toISO(d)));
+
+    // group months covering the range
+    const first = dates[0], last = dates[dates.length-1];
+    const months = [];
+    let cursor = new Date(first.getFullYear(), first.getMonth(), 1);
+    const lastMonthStart = new Date(last.getFullYear(), last.getMonth(), 1);
+    while(cursor <= lastMonthStart){
+      months.push(new Date(cursor));
+      cursor = new Date(cursor.getFullYear(), cursor.getMonth()+1, 1);
+    }
+
+    months.forEach(monthDate=>{
+      const y = monthDate.getFullYear(), m = monthDate.getMonth();
+      const daysInMonth = new Date(y, m+1, 0).getDate();
+      const firstOfMonth = new Date(y, m, 1);
+      let startOffset = firstOfMonth.getDay(); // 0=Sun
+      startOffset = (startOffset + 6) % 7; // convert to Mon=0
+
+      const monthEl = document.createElement('div');
+      monthEl.className = 'mp-month';
+      const label = document.createElement('div');
+      label.className = 'mp-month-label';
+      label.textContent = MONTHS_DE[m] + ' ' + y;
+      monthEl.appendChild(label);
+
+      const grid = document.createElement('div');
+      grid.className = 'mp-grid';
+      WEEKDAYS.forEach(wd=>{
+        const wdEl = document.createElement('div');
+        wdEl.className = 'mp-wd'; wdEl.textContent = wd;
+        grid.appendChild(wdEl);
+      });
+      for(let i=0;i<startOffset;i++){
+        const pad = document.createElement('div');
+        pad.className = 'mp-cell out';
+        grid.appendChild(pad);
+      }
+      for(let day=1; day<=daysInMonth; day++){
+        const iso = toISO(new Date(y,m,day));
+        const cell = document.createElement('div');
+        cell.dataset.date = iso;
+        cell.textContent = day;
+        if(!inRangeSet.has(iso)){
+          cell.className = 'mp-cell muted';
+        } else {
+          cell.className = 'mp-cell' + (state.myUnavailable.has(iso) ? ' unavailable' : '');
+          cell.addEventListener('click', ()=>{
+            if(state.myUnavailable.has(iso)) state.myUnavailable.delete(iso);
+            else state.myUnavailable.add(iso);
+            cell.classList.toggle('unavailable');
+          });
+        }
+        grid.appendChild(cell);
+      }
+      monthEl.appendChild(grid);
+      wrap.appendChild(monthEl);
+    });
+  }
+
+  async function loadMine(){
+    const name = el('mp-name').value.trim();
+    if(!name){ setStatus('Bitte zuerst deinen Namen eintragen.', 'err'); return; }
+    try{
+      const r = await window.storage.get('person:'+keyFor(name), true);
+      if(r && r.value){
+        const v = JSON.parse(r.value);
+        state.myUnavailable = new Set(v.unavailable||[]);
+        setStatus('Deine gespeicherten Tage wurden geladen.', 'ok');
+      } else {
+        state.myUnavailable = new Set();
+        setStatus('Noch kein Eintrag für diesen Namen — leg los.', '');
+      }
+    } catch(e){
+      state.myUnavailable = new Set();
+    }
+    renderCalendar();
+  }
+
+  async function saveMine(){
+    const name = el('mp-name').value.trim();
+    if(!name){ setStatus('Bitte zuerst deinen Namen eintragen.', 'err'); return; }
+    const btn = el('mp-save-mine');
+    btn.disabled = true;
+    try{
+      const payload = { displayName: name, unavailable: Array.from(state.myUnavailable), updatedAt: new Date().toISOString() };
+      const res = await window.storage.set('person:'+keyFor(name), JSON.stringify(payload), true);
+      if(!res) throw new Error('no result');
+      setStatus('Gespeichert — sichtbar für alle.', 'ok');
+      await loadParticipants();
+      recomputeOverlap();
+      if(state.links && state.links.finca) renderLinks('finca');
+    } catch(e){
+      console.error(e);
+      setStatus('Speichern fehlgeschlagen. Nochmal versuchen?', 'err');
+    } finally { btn.disabled = false; }
+  }
+
+  async function clearMine(){
+    const name = el('mp-name').value.trim();
+    if(!name){ setStatus('Bitte zuerst deinen Namen eintragen.', 'err'); return; }
+    try{
+      await window.storage.delete('person:'+keyFor(name), true);
+      state.myUnavailable = new Set();
+      renderCalendar();
+      setStatus('Eintrag gelöscht.', 'ok');
+      await loadParticipants();
+      recomputeOverlap();
+      if(state.links && state.links.finca) renderLinks('finca');
+    } catch(e){ setStatus('Konnte Eintrag nicht löschen.', 'err'); }
+  }
+
+  function heatColor(ratio){
+    // ratio 0..1 of available people. red -> ochre -> olive
+    if(ratio >= 0.999){ return '#7A8450'; }
+    if(ratio <= 0.0001){ return '#B24C31'; }
+    if(ratio < 0.5){
+      const t = ratio/0.5;
+      return mix('#B24C31', '#D9A441', t);
+    }
+    const t = (ratio-0.5)/0.5;
+    return mix('#D9A441', '#7A8450', t);
+  }
+  function mix(hexA, hexB, t){
+    const a = hexToRgb(hexA), b = hexToRgb(hexB);
+    const r = Math.round(a[0]+(b[0]-a[0])*t);
+    const g = Math.round(a[1]+(b[1]-a[1])*t);
+    const bl = Math.round(a[2]+(b[2]-a[2])*t);
+    return `rgb(${r},${g},${bl})`;
+  }
+  function hexToRgb(hex){
+    const h = hex.replace('#','');
+    return [parseInt(h.substring(0,2),16), parseInt(h.substring(2,4),16), parseInt(h.substring(4,6),16)];
+  }
+
+  function recomputeOverlap(){
+    const dates = getDatesInRange();
+    const totalPeople = Object.keys(state.participants).length;
+    const availableCounts = dates.map(d=>{
+      const iso = toISO(d);
+      let unavailableHere = 0;
+      Object.values(state.participants).forEach(p=>{ if(p.unavailable.has(iso)) unavailableHere++; });
+      return totalPeople - unavailableHere;
+    });
+
+    renderHeatmap(dates, availableCounts, totalPeople);
+    renderBestWindows(dates, availableCounts, totalPeople);
+  }
+
+  function renderHeatmap(dates, counts, totalPeople){
+    const wrap = el('mp-heatmap-wrap');
+    if(totalPeople === 0){
+      wrap.innerHTML = '<span class="mp-empty">Sobald mindestens eine Person gespeichert hat, erscheint hier die Übersicht.</span>';
+      return;
+    }
+    // group by month like calendar
+    const first = dates[0], last = dates[dates.length-1];
+    const months = [];
+    let cursor = new Date(first.getFullYear(), first.getMonth(), 1);
+    const lastMonthStart = new Date(last.getFullYear(), last.getMonth(), 1);
+    while(cursor <= lastMonthStart){ months.push(new Date(cursor)); cursor = new Date(cursor.getFullYear(), cursor.getMonth()+1, 1); }
+
+    const countByIso = {};
+    dates.forEach((d,i)=>{ countByIso[toISO(d)] = counts[i]; });
+    const inRangeSet = new Set(dates.map(d=>toISO(d)));
+
+    let html = '<div class="mp-months">';
+    months.forEach(monthDate=>{
+      const y = monthDate.getFullYear(), m = monthDate.getMonth();
+      const daysInMonth = new Date(y, m+1, 0).getDate();
+      let startOffset = new Date(y,m,1).getDay();
+      startOffset = (startOffset+6)%7;
+      html += `<div class="mp-month"><div class="mp-month-label">${MONTHS_DE[m]} ${y}</div><div class="mp-grid">`;
+      WEEKDAYS.forEach(wd=> html += `<div class="mp-wd">${wd}</div>`);
+      for(let i=0;i<startOffset;i++) html += `<div class="mp-cell out"></div>`;
+      for(let day=1; day<=daysInMonth; day++){
+        const iso = toISO(new Date(y,m,day));
+        if(!inRangeSet.has(iso)){
+          html += `<div class="mp-cell muted">${day}</div>`;
+        } else {
+          const c = countByIso[iso];
+          const ratio = totalPeople>0 ? c/totalPeople : 0;
+          const color = heatColor(ratio);
+          html += `<div class="mp-heat-cell" title="${c} von ${totalPeople} verfügbar" style="background:${color};color:${ratio<0.35?'#FBF6EA':'#23303A'};">${day}</div>`;
+        }
+      }
+      html += `</div></div>`;
+    });
+    html += '</div>';
+    wrap.innerHTML = html;
+  }
+
+  function renderBestWindows(dates, counts, totalPeople){
+    const wrap = el('mp-windows');
+    if(totalPeople === 0){ wrap.innerHTML = ''; return; }
+    const length = parseInt(el('mp-length').value, 10);
+    if(dates.length < length){
+      wrap.innerHTML = '<span class="mp-empty">Zeitraum ist kürzer als die gewählte Reiselänge.</span>';
+      return;
+    }
+    const windows = [];
+    for(let start=0; start + length <= dates.length; start++){
+      let sum = 0, minCount = Infinity;
+      for(let i=start; i<start+length; i++){ sum += counts[i]; minCount = Math.min(minCount, counts[i]); }
+      windows.push({ startIdx: start, sum, minCount, startIso: toISO(dates[start]), endIso: toISO(dates[start+length-1]) });
+    }
+    windows.sort((a,b)=> (b.sum - a.sum) || (b.minCount - a.minCount));
+    const top = windows.slice(0,3);
+
+    wrap.innerHTML = top.map((w,i)=>{
+      const avgAvail = (w.sum/length).toFixed(1);
+      let meta;
+      if(w.minCount === totalPeople){
+        meta = `Alle ${totalPeople} durchgehend verfügbar`;
+      } else {
+        meta = `Im schlechtesten Tag ${w.minCount} von ${totalPeople} verfügbar · Ø ${avgAvail}`;
+      }
+      return `<div class="mp-window ${i===0?'rank1':''}">
+        <div><div class="mp-window-dates">${fmtShort(w.startIso)} – ${fmtShort(w.endIso)}</div><div class="mp-window-meta">${meta}</div></div>
+        <div class="mp-window-score">${w.minCount}/${totalPeople}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // ---------- Fincas & Flüge: Link sammeln & Abstimmung (rein manuelle Details, kein KI-Aufruf) ----------
+
+  const LINK_TYPES = {
+    finca: {
+      listElId: 'mp-finca-list',
+      urlElId: 'mp-finca-url',
+      noteElId: 'mp-finca-note',
+      addBtnId: 'mp-finca-add',
+      emptyText: 'Noch keine Fincas vorgeschlagen.'
+    },
+    flug: {
+      listElId: 'mp-flug-list',
+      urlElId: 'mp-flug-url',
+      noteElId: 'mp-flug-note',
+      addBtnId: 'mp-flug-add',
+      fromElId: 'mp-flug-from',
+      emptyText: 'Noch keine Flüge vorgeschlagen.'
+    }
+  };
+
+  state.links = { finca: {}, flug: {} };
+
+  function genId(type){ return type + '_' + Date.now() + '_' + Math.random().toString(36).slice(2,7); }
+
+  async function loadLinks(type){
+    const cfg = LINK_TYPES[type];
+    state.links[type] = {};
+    try{
+      const listRes = await window.storage.list(type+':', true);
+      const keys = (listRes && listRes.keys) || [];
+      for(const k of keys){
+        try{
+          const r = await window.storage.get(k, true);
+          if(r && r.value) state.links[type][k] = JSON.parse(r.value);
+        } catch(e){ /* skip broken */ }
+      }
+    } catch(e){ /* none yet */ }
+    if(type === 'flug') refreshFlugFilter();
+    renderLinks(type);
+  }
+
+  function refreshFlugFilter(){
+    const sel = el('mp-flug-filter');
+    const current = sel.value;
+    const froms = Array.from(new Set(Object.values(state.links.flug).map(e=>e.from).filter(Boolean))).sort();
+    sel.innerHTML = '<option value="">Alle</option>' + froms.map(f=>`<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join('');
+    if(froms.includes(current)) sel.value = current;
+  }
+
+  function scoreOf(entry){
+    const votes = Object.values(entry.votes || {});
+    let up=0, down=0;
+    votes.forEach(v=>{ if(v.vote==='up') up++; else if(v.vote==='down') down++; });
+    return up - down;
+  }
+
+  function parsePrice(str){
+    if(!str) return null;
+    let s = String(str).replace(/[^\d.,]/g,'');
+    if(!s) return null;
+    if(s.includes('.') && s.includes(',')){ s = s.replace(/\./g,'').replace(',', '.'); }
+    else if(s.includes(',')){ s = s.replace(',', '.'); }
+    const n = parseFloat(s);
+    return isNaN(n) ? null : n;
+  }
+
+  function renderLinks(type){
+    const cfg = LINK_TYPES[type];
+    const wrap = el(cfg.listElId);
+    let entries = Object.entries(state.links[type]);
+    if(type === 'flug'){
+      const filter = el('mp-flug-filter').value;
+      if(filter) entries = entries.filter(([,e])=> e.from === filter);
+    }
+    if(entries.length === 0){
+      wrap.innerHTML = `<span class="mp-empty">${cfg.emptyText}</span>`;
+      return;
+    }
+    entries.sort((a,b)=> scoreOf(b[1]) - scoreOf(a[1]));
+    const myKey = keyFor(el('mp-name').value || '');
+    const groupSize = Object.keys(state.participants).length;
+
+    wrap.innerHTML = entries.map(([storageKey, e], idx)=>{
+      const votes = e.votes || {};
+      const counts = {up:0, mid:0, down:0};
+      Object.values(votes).forEach(v=>{ if(counts[v.vote]!==undefined) counts[v.vote]++; });
+      const myVote = votes[myKey] ? votes[myKey].vote : null;
+      const isTop = idx===0 && scoreOf(e) > 0;
+      const isMine = e.addedBy && myKey && keyFor(e.addedBy) === myKey;
+
+      let bodyHtml, editHtml;
+      const byLine = `<div class="mp-link-by">Vorgeschlagen von <b>${escapeHtml(e.addedBy||'?')}</b></div>`;
+      if(type === 'finca'){
+        const metaParts = [];
+        if(e.location) metaParts.push(`Ort: ${escapeHtml(e.location)}`);
+        if(e.priceTotal) metaParts.push(`Gesamtpreis: ${escapeHtml(e.priceTotal)}`);
+        if(e.bedrooms) metaParts.push(`${escapeHtml(e.bedrooms)} Schlafzimmer`);
+        if(e.beds) metaParts.push(`${escapeHtml(e.beds)} Betten`);
+        const priceNum = parsePrice(e.priceTotal);
+        if(priceNum && groupSize > 0){
+          const perPerson = (priceNum / groupSize).toFixed(0);
+          metaParts.push(`≈ ${perPerson} € p. P. (bei ${groupSize})`);
+        }
+        const noDetailsYet = !e.location && !e.priceTotal && !e.bedrooms && !e.beds;
+        bodyHtml = byLine + `
+          ${metaParts.length ? `<div class="mp-link-meta">${metaParts.join(' · ')}</div>` : ''}
+          ${noDetailsYet ? `<div class="mp-link-summary">Noch keine Details erfasst — über "Details bearbeiten" ergänzen.</div>` : ''}
+          ${e.note ? `<div class="mp-link-tags"><span class="mp-link-tag">${escapeHtml(e.note)}</span></div>` : ''}
+        `;
+      } else {
+        const metaParts = [];
+        if(e.from) metaParts.push(`Ab: ${escapeHtml(e.from)}`);
+        if(e.location) metaParts.push(`Route: ${escapeHtml(e.location)}`);
+        if(e.price) metaParts.push(`Preis: ${escapeHtml(e.price)}`);
+        const flightLines = [];
+        if(e.outDep){ let s = `Hin: ${fmtDateTime(e.outDep)}`; if(e.outArr) s += ` → ${fmtDateTime(e.outArr)}`; flightLines.push(s); }
+        if(e.retDep){ let s = `Rück: ${fmtDateTime(e.retDep)}`; if(e.retArr) s += ` → ${fmtDateTime(e.retArr)}`; flightLines.push(s); }
+        const noDetailsYet = !e.location && !e.price && flightLines.length === 0;
+        bodyHtml = byLine + `
+          ${metaParts.length ? `<div class="mp-link-meta">${metaParts.join(' · ')}</div>` : ''}
+          ${flightLines.length ? `<div class="mp-link-meta">${flightLines.join(' · ')}</div>` : ''}
+          ${noDetailsYet ? `<div class="mp-link-summary">Noch keine Details erfasst — über "Details bearbeiten" ergänzen.</div>` : ''}
+          ${e.note ? `<div class="mp-link-tags"><span class="mp-link-tag">${escapeHtml(e.note)}</span></div>` : ''}
+        `;
+      }
+
+      if(type === 'finca'){
+        editHtml = `
+          <input type="text" class="mp-input" placeholder="Titel" id="ed-title-${storageKey}" value="${escapeAttr(e.title||'')}">
+          <input type="text" class="mp-input" placeholder="Ort" id="ed-location-${storageKey}" value="${escapeAttr(e.location||'')}">
+          <input type="text" class="mp-input" placeholder="Gesamtpreis" id="ed-priceTotal-${storageKey}" value="${escapeAttr(e.priceTotal||'')}">
+          <input type="text" class="mp-input" placeholder="Schlafzimmer" id="ed-bedrooms-${storageKey}" style="max-width:110px;" value="${escapeAttr(e.bedrooms||'')}">
+          <input type="text" class="mp-input" placeholder="Betten" id="ed-beds-${storageKey}" style="max-width:90px;" value="${escapeAttr(e.beds||'')}">
+          <button class="mp-btn ghost" data-action="save-edit" data-type="${type}" data-key="${storageKey}">Speichern</button>
+        `;
+      } else {
+        editHtml = `
+          <input type="text" class="mp-input" placeholder="Titel" id="ed-title-${storageKey}" value="${escapeAttr(e.title||'')}">
+          <input type="text" class="mp-input" placeholder="Route" id="ed-location-${storageKey}" value="${escapeAttr(e.location||'')}">
+          <input type="text" class="mp-input" placeholder="Preis" id="ed-price-${storageKey}" value="${escapeAttr(e.price||'')}">
+          <div style="flex-basis:100%; height:0;"></div>
+          <div class="mp-field" style="flex:1 1 200px;"><span>Hinflug – Abflug</span><input type="datetime-local" class="mp-input" id="ed-outDep-${storageKey}" value="${escapeAttr(e.outDep||'')}"></div>
+          <div class="mp-field" style="flex:1 1 200px;"><span>Hinflug – Ankunft</span><input type="datetime-local" class="mp-input" id="ed-outArr-${storageKey}" value="${escapeAttr(e.outArr||'')}"></div>
+          <div class="mp-field" style="flex:1 1 200px;"><span>Rückflug – Abflug</span><input type="datetime-local" class="mp-input" id="ed-retDep-${storageKey}" value="${escapeAttr(e.retDep||'')}"></div>
+          <div class="mp-field" style="flex:1 1 200px;"><span>Rückflug – Ankunft</span><input type="datetime-local" class="mp-input" id="ed-retArr-${storageKey}" value="${escapeAttr(e.retArr||'')}"></div>
+          <button class="mp-btn ghost" data-action="save-edit" data-type="${type}" data-key="${storageKey}">Speichern</button>
+        `;
+      }
+
+      return `<div class="mp-link-card ${isTop?'top':''}" data-key="${storageKey}">
+        <div class="mp-link-head">
+          <div class="mp-link-title"><a href="${encodeURI(e.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(e.title || hostnameOf(e.url))}</a></div>
+        </div>
+        ${bodyHtml}
+        <div class="mp-link-footer">
+          <div class="mp-vote-group">
+            <button class="mp-vote-btn ${myVote==='up'?'active':''}" data-action="vote" data-type="${type}" data-key="${storageKey}" data-vote="up">👍 ${counts.up}</button>
+            <button class="mp-vote-btn ${myVote==='mid'?'active':''}" data-action="vote" data-type="${type}" data-key="${storageKey}" data-vote="mid">🤷 ${counts.mid}</button>
+            <button class="mp-vote-btn ${myVote==='down'?'active':''}" data-action="vote" data-type="${type}" data-key="${storageKey}" data-vote="down">👎 ${counts.down}</button>
+          </div>
+          <div class="mp-link-actions">
+            <button class="mp-textlink-btn" data-action="toggle-edit" data-type="${type}" data-key="${storageKey}">Details bearbeiten</button>
+            ${isMine ? `<button class="mp-textlink-btn" data-action="delete" data-type="${type}" data-key="${storageKey}">Löschen</button>` : ''}
+          </div>
+        </div>
+        <div class="mp-edit-box" id="edit-${storageKey}">${editHtml}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function hostnameOf(url){
+    try{ return new URL(url).hostname.replace(/^www\./,''); } catch(e){ return url; }
+  }
+  function escapeAttr(s){ return String(s).replace(/"/g,'&quot;'); }
+  function fmtDateTime(val){
+    if(!val) return '';
+    const d = new Date(val);
+    if(isNaN(d.getTime())) return '';
+    const pad = n => String(n).padStart(2,'0');
+    return `${pad(d.getDate())}.${pad(d.getMonth()+1)}. ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  async function addLink(type){
+    const cfg = LINK_TYPES[type];
+    const statusId = type === 'finca' ? 'mp-finca-status' : 'mp-flug-status';
+    const url = el(cfg.urlElId).value.trim();
+    const note = el(cfg.noteElId).value.trim();
+    const name = el('mp-name').value.trim();
+    if(!name){ setStatus('Bitte zuerst deinen Namen oben eintragen.', 'err', statusId); return; }
+    if(!url){ setStatus('Bitte einen Link einfügen.', 'err', statusId); return; }
+    try{ new URL(url); } catch(e){ setStatus('Bitte einen gültigen Link einfügen.', 'err', statusId); return; }
+    if(type === 'flug' && !el(cfg.fromElId).value.trim()){ setStatus('Bitte Abflughafen auswählen.', 'err', statusId); return; }
+
+    const id = genId(type);
+    const storageKey = type + ':' + id;
+    const entry = {
+      url, note, addedBy: name, addedAt: new Date().toISOString(),
+      title: null, location: null,
+      price: null, priceTotal: null, bedrooms: null, beds: null,
+      outDep: null, outArr: null, retDep: null, retArr: null,
+      votes: {}
+    };
+    if(type === 'flug') entry.from = el(cfg.fromElId).value.trim();
+
+    state.links[type][storageKey] = entry;
+    if(type === 'flug') refreshFlugFilter();
+    renderLinks(type);
+    el(cfg.urlElId).value = ''; el(cfg.noteElId).value = '';
+    if(type === 'flug') el(cfg.fromElId).value = '';
+    setStatus('Hinzugefügt.', 'ok', statusId);
+
+    try{ await window.storage.set(storageKey, JSON.stringify(entry), true); }
+    catch(e){
+      console.error(e);
+      setStatus('Achtung: Speichern hat nicht geklappt (evtl. noch nicht published) — nur lokal sichtbar.', 'err', statusId);
+    }
+  }
+
+  async function voteOnLink(type, storageKey, vote){
+    const name = el('mp-name').value.trim();
+    if(!name){ setStatus('Bitte zuerst deinen Namen oben eintragen.', 'err'); return; }
+    const entry = state.links[type][storageKey];
+    if(!entry) return;
+    entry.votes = entry.votes || {};
+    const mk = keyFor(name);
+    if(entry.votes[mk] && entry.votes[mk].vote === vote){ delete entry.votes[mk]; }
+    else { entry.votes[mk] = { name, vote }; }
+    renderLinks(type);
+    try{ await window.storage.set(storageKey, JSON.stringify(entry), true); } catch(e){ console.error(e); }
+  }
+
+  async function deleteLink(type, storageKey){
+    try{ await window.storage.delete(storageKey, true); } catch(e){ /* ignore */ }
+    delete state.links[type][storageKey];
+    if(type === 'flug') refreshFlugFilter();
+    renderLinks(type);
+  }
+
+  function toggleEditBox(storageKey){
+    const box = document.getElementById('edit-'+storageKey);
+    if(box) box.classList.toggle('open');
+  }
+
+  async function saveEdit(type, storageKey){
+    const entry = state.links[type][storageKey];
+    if(!entry) return;
+    const title = document.getElementById('ed-title-'+storageKey).value.trim();
+    const location = document.getElementById('ed-location-'+storageKey).value.trim();
+    entry.title = title || null;
+    entry.location = location || null;
+    if(type === 'finca'){
+      const priceTotal = document.getElementById('ed-priceTotal-'+storageKey).value.trim();
+      const bedrooms = document.getElementById('ed-bedrooms-'+storageKey).value.trim();
+      const beds = document.getElementById('ed-beds-'+storageKey).value.trim();
+      entry.priceTotal = priceTotal || null;
+      entry.bedrooms = bedrooms || null;
+      entry.beds = beds || null;
+    } else {
+      const price = document.getElementById('ed-price-'+storageKey).value.trim();
+      entry.price = price || null;
+      entry.outDep = document.getElementById('ed-outDep-'+storageKey).value || null;
+      entry.outArr = document.getElementById('ed-outArr-'+storageKey).value || null;
+      entry.retDep = document.getElementById('ed-retDep-'+storageKey).value || null;
+      entry.retArr = document.getElementById('ed-retArr-'+storageKey).value || null;
+    }
+    try{ await window.storage.set(storageKey, JSON.stringify(entry), true); } catch(e){ console.error(e); }
+    renderLinks(type);
+  }
+
+  function wireLinkSection(type){
+    const cfg = LINK_TYPES[type];
+    el(cfg.addBtnId).addEventListener('click', ()=>addLink(type));
+    el(cfg.listElId).addEventListener('click', (ev)=>{
+      const t = ev.target.closest('[data-action]');
+      if(!t) return;
+      const action = t.dataset.action, key = t.dataset.key;
+      if(action==='vote') voteOnLink(type, key, t.dataset.vote);
+      else if(action==='toggle-edit') toggleEditBox(key);
+      else if(action==='save-edit') saveEdit(type, key);
+      else if(action==='delete') deleteLink(type, key);
+    });
+  }
+
+  async function resetAllTestData(){
+    const btn = el('mp-reset-confirm-yes');
+    btn.disabled = true;
+    try{
+      for(const prefix of ['person:', 'finca:', 'flug:']){
+        try{
+          const listRes = await window.storage.list(prefix, true);
+          const keys = (listRes && listRes.keys) || [];
+          for(const k of keys){
+            try{ await window.storage.delete(k, true); } catch(e){ /* ignore single failures */ }
+          }
+        } catch(e){ /* prefix had nothing */ }
+      }
+      state.myUnavailable = new Set();
+      renderCalendar();
+      await loadParticipants();
+      recomputeOverlap();
+      await loadLinks('finca');
+      await loadLinks('flug');
+      setStatus('Testdaten zurückgesetzt.', 'ok');
+    } catch(e){
+      console.error(e);
+      setStatus('Zurücksetzen teilweise fehlgeschlagen — bitte Seite neu laden und erneut versuchen.', 'err');
+    } finally {
+      btn.disabled = false;
+      el('mp-reset-confirm').style.display = 'none';
+      el('mp-reset-idle').style.display = 'block';
+    }
+  }
+
+  async function init(){
+    await loadRange();
+    renderCalendar();
+    await loadParticipants();
+    recomputeOverlap();
+    await loadLinks('finca');
+    await loadLinks('flug');
+
+    el('mp-save-range').addEventListener('click', saveRange);
+    el('mp-load-mine').addEventListener('click', loadMine);
+    el('mp-save-mine').addEventListener('click', saveMine);
+    el('mp-clear-mine').addEventListener('click', clearMine);
+    el('mp-recompute').addEventListener('click', recomputeOverlap);
+    el('mp-length').addEventListener('change', recomputeOverlap);
+
+    wireLinkSection('finca');
+    wireLinkSection('flug');
+    el('mp-flug-filter').addEventListener('change', ()=>renderLinks('flug'));
+
+    el('mp-reset-all').addEventListener('click', ()=>{
+      el('mp-reset-idle').style.display = 'none';
+      el('mp-reset-confirm').style.display = 'block';
+    });
+    el('mp-reset-confirm-no').addEventListener('click', ()=>{
+      el('mp-reset-confirm').style.display = 'none';
+      el('mp-reset-idle').style.display = 'block';
+    });
+    el('mp-reset-confirm-yes').addEventListener('click', resetAllTestData);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

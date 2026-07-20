@@ -611,7 +611,14 @@
 
   function el(id){ return document.getElementById(id); }
   function parseISO(s){ return new Date(s+'T00:00:00'); }
-  function toISO(d){ return d.toISOString().slice(0,10); }
+  function toISO(d){
+    // Wichtig: rein aus lokalen Datumsangaben bauen, NICHT über toISOString()/UTC,
+    // sonst verschiebt sich das Datum je nach Zeitzone/Sommerzeit um einen Tag.
+    const y = d.getFullYear();
+    const m = String(d.getMonth()+1).padStart(2,'0');
+    const day = String(d.getDate()).padStart(2,'0');
+    return `${y}-${m}-${day}`;
+  }
   function addDays(d,n){ const r = new Date(d); r.setDate(r.getDate()+n); return r; }
   function fmtShort(iso){
     const d = parseISO(iso);

@@ -270,6 +270,15 @@
   }
 
   .mp-windows{ display:flex; flex-direction:column; gap:10px; margin-top:14px; }
+  .mp-day-detail{
+    margin-top:10px; padding:12px 14px; border-radius:10px;
+    background:#EFE7D2; border:1px solid #D8CBA8; font-size:13.5px; color:#3A3226;
+  }
+  .mp-day-detail strong{ color:#23303A; }
+  .mp-day-detail .mp-day-close{
+    float:right; cursor:pointer; color:#8A7B55; font-size:12px; text-decoration:underline;
+  }
+  .mp-heat-cell{ cursor:pointer; }
   .mp-window{
     display:flex;
     justify-content:space-between;
@@ -457,7 +466,8 @@
         <button class="mp-btn ghost" id="mp-recompute">Neu berechnen</button>
       </div>
       <div id="mp-heatmap-wrap" style="margin-top:14px;"></div>
-      <div class="mp-hint" style="margin-top:8px;">Grün = alle können, rot = mindestens eine Person kann nicht.</div>
+      <div class="mp-hint" style="margin-top:8px;">Grün = alle können, rot = mindestens eine Person kann nicht. Auf einen Tag klicken zeigt, wer nicht kann.</div>
+      <div id="mp-day-detail" class="mp-day-detail" style="display:none;"></div>
       <div class="mp-windows" id="mp-windows"></div>
     </div>
   </div>
@@ -891,13 +901,35 @@
           const c = countByIso[iso];
           const ratio = totalPeople>0 ? c/totalPeople : 0;
           const color = heatColor(ratio);
-          html += `<div class="mp-heat-cell" title="${c} von ${totalPeople} verfügbar" style="background:${color};color:${heatTextColor(ratio)};">${day}</div>`;
+          const missing = totalPeople>0 ? Object.values(state.participants).filter(p=>p.unavailable.has(iso)).map(p=>p.displayName) : [];
+          const titleTxt = missing.length ? `${c} von ${totalPeople} verfügbar – nicht: ${missing.join(', ')}` : `${c} von ${totalPeople} verfügbar`;
+          html += `<div class="mp-heat-cell" data-iso="${iso}" title="${titleTxt}" style="background:${color};color:${heatTextColor(ratio)};">${day}</div>`;
         }
       }
       html += `</div></div>`;
     });
     html += '</div>';
     wrap.innerHTML = html;
+
+    wrap.querySelectorAll('.mp-heat-cell').forEach(cellEl=>{
+      cellEl.addEventListener('click', ()=> showDayDetail(cellEl.getAttribute('data-iso'), totalPeople));
+    });
+  }
+
+  function showDayDetail(iso, totalPeople){
+    const box = el('mp-day-detail');
+    if(!iso){ box.style.display='none'; return; }
+    const missing = Object.values(state.participants).filter(p=>p.unavailable.has(iso)).map(p=>p.displayName);
+    const dateLabel = fmtShort(iso);
+    let inner;
+    if(missing.length === 0){
+      inner = `<strong>${dateLabel}</strong>: Alle ${totalPeople} können.`;
+    } else {
+      inner = `<strong>${dateLabel}</strong>: ${missing.length} von ${totalPeople} können nicht – ${missing.join(', ')}`;
+    }
+    box.innerHTML = `<span class="mp-day-close">schließen ✕</span>${inner}`;
+    box.style.display = 'block';
+    box.querySelector('.mp-day-close').addEventListener('click', ()=>{ box.style.display='none'; });
   }
 
   function renderBestWindows(dates, counts, totalPeople){

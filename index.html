@@ -457,7 +457,7 @@
         <button class="mp-btn ghost" id="mp-recompute">Neu berechnen</button>
       </div>
       <div id="mp-heatmap-wrap" style="margin-top:14px;"></div>
-      <div class="mp-hint" style="margin-top:8px;">Grün = fast alle können, rot = kaum jemand kann.</div>
+      <div class="mp-hint" style="margin-top:8px;">Grün = alle können, rot = mindestens eine Person kann nicht.</div>
       <div class="mp-windows" id="mp-windows"></div>
     </div>
   </div>
@@ -818,15 +818,11 @@
   }
 
   function heatColor(ratio){
-    // ratio 0..1 of available people. red -> ochre -> olive
-    if(ratio >= 0.999){ return '#7A8450'; }
-    if(ratio <= 0.0001){ return '#B24C31'; }
-    if(ratio < 0.5){
-      const t = ratio/0.5;
-      return mix('#B24C31', '#D9A441', t);
-    }
-    const t = (ratio-0.5)/0.5;
-    return mix('#D9A441', '#7A8450', t);
+    // Streng zweifarbig: Grün nur, wenn ALLE verfügbar sind. Fehlt auch nur eine Person, ist der Tag komplett rot.
+    return ratio >= 0.999 ? '#7A8450' : '#B24C31';
+  }
+  function heatTextColor(ratio){
+    return ratio >= 0.999 ? '#23303A' : '#FBF6EA';
   }
   function mix(hexA, hexB, t){
     const a = hexToRgb(hexA), b = hexToRgb(hexB);
@@ -888,7 +884,7 @@
           const c = countByIso[iso];
           const ratio = totalPeople>0 ? c/totalPeople : 0;
           const color = heatColor(ratio);
-          html += `<div class="mp-heat-cell" title="${c} von ${totalPeople} verfügbar" style="background:${color};color:${ratio<0.35?'#FBF6EA':'#23303A'};">${day}</div>`;
+          html += `<div class="mp-heat-cell" title="${c} von ${totalPeople} verfügbar" style="background:${color};color:${heatTextColor(ratio)};">${day}</div>`;
         }
       }
       html += `</div></div>`;
@@ -907,24 +903,24 @@
     }
     const windows = [];
     for(let start=0; start + length <= dates.length; start++){
-      let sum = 0, minCount = Infinity;
-      for(let i=start; i<start+length; i++){ sum += counts[i]; minCount = Math.min(minCount, counts[i]); }
-      windows.push({ startIdx: start, sum, minCount, startIso: toISO(dates[start]), endIso: toISO(dates[start+length-1]) });
-    }
-    windows.sort((a,b)=> (b.sum - a.sum) || (b.minCount - a.minCount));
-    const top = windows.slice(0,3);
-
-    wrap.innerHTML = top.map((w,i)=>{
-      const avgAvail = (w.sum/length).toFixed(1);
-      let meta;
-      if(w.minCount === totalPeople){
-        meta = `Alle ${totalPeople} durchgehend verfügbar`;
-      } else {
-        meta = `Im schlechtesten Tag ${w.minCount} von ${totalPeople} verfügbar · Ø ${avgAvail}`;
+      let minCount = Infinity;
+      for(let i=start; i<start+length; i++){ minCount = Math.min(minCount, counts[i]); }
+      // Nur Zeiträume, in denen wirklich JEDER Tag für ALLE passt, zählen als brauchbares Fenster
+      if(minCount === totalPeople){
+        windows.push({ startIdx: start, startIso: toISO(dates[start]), endIso: toISO(dates[start+length-1]) });
       }
+    }
+
+    if(windows.length === 0){
+      wrap.innerHTML = '<span class="mp-empty">Kein Zeitraum in dieser Länge, an dem alle durchgehend können. Versuch eine kürzere Reiselänge oder wartet auf weitere Einträge.</span>';
+      return;
+    }
+
+    const top = windows.slice(0,3);
+    wrap.innerHTML = top.map((w,i)=>{
       return `<div class="mp-window ${i===0?'rank1':''}">
-        <div><div class="mp-window-dates">${fmtShort(w.startIso)} – ${fmtShort(w.endIso)}</div><div class="mp-window-meta">${meta}</div></div>
-        <div class="mp-window-score">${w.minCount}/${totalPeople}</div>
+        <div><div class="mp-window-dates">${fmtShort(w.startIso)} – ${fmtShort(w.endIso)}</div><div class="mp-window-meta">Alle ${totalPeople} durchgehend verfügbar</div></div>
+        <div class="mp-window-score">${totalPeople}/${totalPeople}</div>
       </div>`;
     }).join('');
   }

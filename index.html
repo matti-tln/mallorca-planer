@@ -1099,7 +1099,7 @@
         const priceNum = parsePrice(e.priceTotal);
         if(priceNum && groupSize > 0){
           const perPerson = (priceNum / groupSize).toFixed(0);
-          metaParts.push(`≈ ${perPerson} € p. P. (bei ${groupSize})`);
+          metaParts.push(`≈ ${perPerson} € p. P. (bei ${groupSize} Personen)`);
         }
         const noDetailsYet = !e.location && !e.priceTotal && !e.bedrooms && !e.beds && !(e.checkIn && e.checkOut);
         bodyHtml = byLine + `

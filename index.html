@@ -1119,6 +1119,7 @@
           <input type="text" class="mp-input" placeholder="Gesamtpreis" id="ed-priceTotal-${storageKey}" value="${escapeAttr(e.priceTotal||'')}">
           <input type="text" class="mp-input" placeholder="Schlafzimmer" id="ed-bedrooms-${storageKey}" style="max-width:110px;" value="${escapeAttr(e.bedrooms||'')}">
           <input type="text" class="mp-input" placeholder="Betten" id="ed-beds-${storageKey}" style="max-width:90px;" value="${escapeAttr(e.beds||'')}">
+          <input type="text" class="mp-input" placeholder="Kurze Notiz" id="ed-note-${storageKey}" maxlength="80" value="${escapeAttr(e.note||'')}">
           <button class="mp-btn ghost" data-action="save-edit" data-type="${type}" data-key="${storageKey}">Speichern</button>
         `;
       } else {
@@ -1126,6 +1127,7 @@
           <input type="text" class="mp-input" placeholder="Titel" id="ed-title-${storageKey}" value="${escapeAttr(e.title||'')}">
           <input type="text" class="mp-input" placeholder="Route" id="ed-location-${storageKey}" value="${escapeAttr(e.location||'')}">
           <input type="text" class="mp-input" placeholder="Preis" id="ed-price-${storageKey}" value="${escapeAttr(e.price||'')}">
+          <input type="text" class="mp-input" placeholder="Kurze Notiz" id="ed-note-${storageKey}" maxlength="80" value="${escapeAttr(e.note||'')}">
           <div style="flex-basis:100%; height:0;"></div>
           <div class="mp-field" style="flex:1 1 200px;"><span>Hinflug – Abflug</span><input type="datetime-local" class="mp-input" id="ed-outDep-${storageKey}" value="${escapeAttr(e.outDep||'')}"></div>
           <div class="mp-field" style="flex:1 1 200px;"><span>Hinflug – Ankunft</span><input type="datetime-local" class="mp-input" id="ed-outArr-${storageKey}" value="${escapeAttr(e.outArr||'')}"></div>
@@ -1254,8 +1256,10 @@
     if(!entry) return;
     const title = document.getElementById('ed-title-'+storageKey).value.trim();
     const location = document.getElementById('ed-location-'+storageKey).value.trim();
+    const note = document.getElementById('ed-note-'+storageKey).value.trim();
     entry.title = title || null;
     entry.location = location || null;
+    entry.note = note || null;
     if(type === 'finca'){
       const priceTotal = document.getElementById('ed-priceTotal-'+storageKey).value.trim();
       const bedrooms = document.getElementById('ed-bedrooms-'+storageKey).value.trim();

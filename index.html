@@ -481,9 +481,12 @@
 
   <div class="mp-section">
     <div class="mp-card">
-      <div class="mp-hint" style="margin-bottom:12px;">Link vom Buchungsportal einfügen. Ort, Gesamtpreis, Schlafzimmer &amp; Betten trägst du über "Details bearbeiten" nach — daraus wird automatisch der Preis pro Person errechnet.</div>
+      <div class="mp-hint" style="margin-bottom:12px;">Link vom Buchungsportal einfügen, dazu Check-in/-out und Gesamtpreis — Nächte und Preis pro Person werden automatisch berechnet. Ort, Schlafzimmer &amp; Betten kannst du zusätzlich über "Details bearbeiten" ergänzen.</div>
       <div class="mp-link-form">
         <div class="mp-field" style="flex:1 1 220px;"><span>Link zur Anzeige</span><input type="url" id="mp-finca-url" class="mp-input" placeholder="https://..."></div>
+        <div class="mp-field" style="flex:1 1 140px;"><span>Check-in</span><input type="date" id="mp-finca-checkin" class="mp-input"></div>
+        <div class="mp-field" style="flex:1 1 140px;"><span>Check-out</span><input type="date" id="mp-finca-checkout" class="mp-input"></div>
+        <div class="mp-field" style="flex:1 1 140px;"><span>Gesamtpreis</span><input type="text" id="mp-finca-price" class="mp-input" placeholder="z. B. 1450 €"></div>
         <div class="mp-field" style="flex:1 1 160px;"><span>Kurze Notiz (optional)</span><input type="text" id="mp-finca-note" class="mp-input" placeholder="z. B. hat Pool" maxlength="80"></div>
         <button class="mp-btn ochre" id="mp-finca-add">Hinzufügen</button>
       </div>
@@ -1059,6 +1062,10 @@
       const byLine = `<div class="mp-link-by">Vorgeschlagen von <b>${escapeHtml(e.addedBy||'?')}</b></div>`;
       if(type === 'finca'){
         const metaParts = [];
+        if(e.checkIn && e.checkOut){
+          const nights = nightsBetween(e.checkIn, e.checkOut);
+          metaParts.push(`${fmtDatePlain(e.checkIn)} – ${fmtDatePlain(e.checkOut)} (${nights} Nächte)`);
+        }
         if(e.location) metaParts.push(`Ort: ${escapeHtml(e.location)}`);
         if(e.priceTotal) metaParts.push(`Gesamtpreis: ${escapeHtml(e.priceTotal)}`);
         if(e.bedrooms) metaParts.push(`${escapeHtml(e.bedrooms)} Schlafzimmer`);
@@ -1068,7 +1075,7 @@
           const perPerson = (priceNum / groupSize).toFixed(0);
           metaParts.push(`≈ ${perPerson} € p. P. (bei ${groupSize})`);
         }
-        const noDetailsYet = !e.location && !e.priceTotal && !e.bedrooms && !e.beds;
+        const noDetailsYet = !e.location && !e.priceTotal && !e.bedrooms && !e.beds && !(e.checkIn && e.checkOut);
         bodyHtml = byLine + `
           ${metaParts.length ? `<div class="mp-link-meta">${metaParts.join(' · ')}</div>` : ''}
           ${noDetailsYet ? `<div class="mp-link-summary">Noch keine Details erfasst — über "Details bearbeiten" ergänzen.</div>` : ''}
@@ -1095,6 +1102,8 @@
         editHtml = `
           <input type="text" class="mp-input" placeholder="Titel" id="ed-title-${storageKey}" value="${escapeAttr(e.title||'')}">
           <input type="text" class="mp-input" placeholder="Ort" id="ed-location-${storageKey}" value="${escapeAttr(e.location||'')}">
+          <div class="mp-field" style="flex:1 1 130px;"><span>Check-in</span><input type="date" class="mp-input" id="ed-checkIn-${storageKey}" value="${escapeAttr(e.checkIn||'')}"></div>
+          <div class="mp-field" style="flex:1 1 130px;"><span>Check-out</span><input type="date" class="mp-input" id="ed-checkOut-${storageKey}" value="${escapeAttr(e.checkOut||'')}"></div>
           <input type="text" class="mp-input" placeholder="Gesamtpreis" id="ed-priceTotal-${storageKey}" value="${escapeAttr(e.priceTotal||'')}">
           <input type="text" class="mp-input" placeholder="Schlafzimmer" id="ed-bedrooms-${storageKey}" style="max-width:110px;" value="${escapeAttr(e.bedrooms||'')}">
           <input type="text" class="mp-input" placeholder="Betten" id="ed-beds-${storageKey}" style="max-width:90px;" value="${escapeAttr(e.beds||'')}">
@@ -1146,6 +1155,16 @@
     const pad = n => String(n).padStart(2,'0');
     return `${pad(d.getDate())}.${pad(d.getMonth()+1)}. ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
+  function fmtDatePlain(iso){
+    if(!iso) return '';
+    const d = parseISO(iso);
+    if(isNaN(d.getTime())) return '';
+    return `${d.getDate()}.${d.getMonth()+1}.`;
+  }
+  function nightsBetween(isoStart, isoEnd){
+    const a = parseISO(isoStart), b = parseISO(isoEnd);
+    return Math.round((b - a) / 86400000);
+  }
 
   async function addLink(type){
     const cfg = LINK_TYPES[type];
@@ -1157,6 +1176,10 @@
     if(!url){ setStatus('Bitte einen Link einfügen.', 'err', statusId); return; }
     try{ new URL(url); } catch(e){ setStatus('Bitte einen gültigen Link einfügen.', 'err', statusId); return; }
     if(type === 'flug' && !el(cfg.fromElId).value.trim()){ setStatus('Bitte Abflughafen auswählen.', 'err', statusId); return; }
+    if(type === 'finca'){
+      const ciVal = el('mp-finca-checkin').value, coVal = el('mp-finca-checkout').value;
+      if(ciVal && coVal && ciVal >= coVal){ setStatus('Check-out muss nach Check-in liegen.', 'err', statusId); return; }
+    }
 
     const id = genId(type);
     const storageKey = type + ':' + id;
@@ -1168,12 +1191,18 @@
       votes: {}
     };
     if(type === 'flug') entry.from = el(cfg.fromElId).value.trim();
+    if(type === 'finca'){
+      entry.checkIn = el('mp-finca-checkin').value || null;
+      entry.checkOut = el('mp-finca-checkout').value || null;
+      entry.priceTotal = el('mp-finca-price').value.trim() || null;
+    }
 
     state.links[type][storageKey] = entry;
     if(type === 'flug') refreshFlugFilter();
     renderLinks(type);
     el(cfg.urlElId).value = ''; el(cfg.noteElId).value = '';
     if(type === 'flug') el(cfg.fromElId).value = '';
+    if(type === 'finca'){ el('mp-finca-checkin').value=''; el('mp-finca-checkout').value=''; el('mp-finca-price').value=''; }
     setStatus('Hinzugefügt.', 'ok', statusId);
 
     try{ await window.storage.set(storageKey, JSON.stringify(entry), true); }
@@ -1219,9 +1248,13 @@
       const priceTotal = document.getElementById('ed-priceTotal-'+storageKey).value.trim();
       const bedrooms = document.getElementById('ed-bedrooms-'+storageKey).value.trim();
       const beds = document.getElementById('ed-beds-'+storageKey).value.trim();
+      const checkIn = document.getElementById('ed-checkIn-'+storageKey).value;
+      const checkOut = document.getElementById('ed-checkOut-'+storageKey).value;
       entry.priceTotal = priceTotal || null;
       entry.bedrooms = bedrooms || null;
       entry.beds = beds || null;
+      entry.checkIn = checkIn || null;
+      entry.checkOut = checkOut || null;
     } else {
       const price = document.getElementById('ed-price-'+storageKey).value.trim();
       entry.price = price || null;

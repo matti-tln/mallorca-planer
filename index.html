@@ -456,12 +456,12 @@
       <div class="mp-row">
         <label style="font-size:13px;">Reiselänge
           <select id="mp-length" class="mp-select">
-            <option value="5">5 Tage</option>
-            <option value="6">6 Tage</option>
-            <option value="7" selected>7 Tage</option>
-            <option value="8">8 Tage</option>
-            <option value="9">9 Tage</option>
-            <option value="10">10 Tage</option>
+            <option value="5">5 Nächte</option>
+            <option value="6">6 Nächte</option>
+            <option value="7" selected>7 Nächte</option>
+            <option value="8">8 Nächte</option>
+            <option value="9">9 Nächte</option>
+            <option value="10">10 Nächte</option>
           </select>
         </label>
         <button class="mp-btn ghost" id="mp-recompute">Neu berechnen</button>
@@ -939,7 +939,8 @@
   function renderBestWindows(dates, counts, totalPeople){
     const wrap = el('mp-windows');
     if(totalPeople === 0){ wrap.innerHTML = ''; return; }
-    const length = parseInt(el('mp-length').value, 10);
+    const nights = parseInt(el('mp-length').value, 10);
+    const length = nights + 1; // Check-in-Tag bis Check-out-Tag = Nächte + 1 Kalendertage
     if(dates.length < length){
       wrap.innerHTML = '<span class="mp-empty">Zeitraum ist kürzer als die gewählte Reiselänge.</span>';
       return;
@@ -948,21 +949,21 @@
     for(let start=0; start + length <= dates.length; start++){
       let minCount = Infinity;
       for(let i=start; i<start+length; i++){ minCount = Math.min(minCount, counts[i]); }
-      // Nur Zeiträume, in denen wirklich JEDER Tag für ALLE passt, zählen als brauchbares Fenster
+      // Nur Zeiträume, in denen wirklich JEDER Tag (Check-in bis Check-out) für ALLE passt, zählen als brauchbares Fenster
       if(minCount === totalPeople){
         windows.push({ startIdx: start, startIso: toISO(dates[start]), endIso: toISO(dates[start+length-1]) });
       }
     }
 
     if(windows.length === 0){
-      wrap.innerHTML = '<span class="mp-empty">Kein Zeitraum in dieser Länge, an dem alle durchgehend können. Versuch eine kürzere Reiselänge oder wartet auf weitere Einträge.</span>';
+      wrap.innerHTML = '<span class="mp-empty">Kein Zeitraum mit dieser Nächte-Anzahl, an dem alle durchgehend können. Versuch weniger Nächte oder wartet auf weitere Einträge.</span>';
       return;
     }
 
     const top = windows.slice(0,3);
     wrap.innerHTML = top.map((w,i)=>{
       return `<div class="mp-window ${i===0?'rank1':''}">
-        <div><div class="mp-window-dates">${fmtShort(w.startIso)} – ${fmtShort(w.endIso)}</div><div class="mp-window-meta">Alle ${totalPeople} durchgehend verfügbar</div></div>
+        <div><div class="mp-window-dates">${fmtShort(w.startIso)} – ${fmtShort(w.endIso)}</div><div class="mp-window-meta">Alle ${totalPeople} durchgehend verfügbar · ${nights} Nächte</div></div>
         <div class="mp-window-score">${totalPeople}/${totalPeople}</div>
       </div>`;
     }).join('');

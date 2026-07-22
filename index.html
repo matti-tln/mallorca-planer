@@ -1046,6 +1046,20 @@
     return isNaN(n) ? null : n;
   }
 
+  function formatPriceDE(n){
+    return n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  }
+
+  // Nimmt eine beliebig eingegebene Preis-Zeichenkette entgegen und liefert sie
+  // im einheitlichen Format "#.###,## €" zurück. Bei leerer Eingabe: null.
+  function normalizePriceInput(raw){
+    const trimmed = (raw || '').trim();
+    if(!trimmed) return null;
+    const n = parsePrice(trimmed);
+    if(n === null) return trimmed; // konnte nicht erkannt werden -> unverändert übernehmen
+    return formatPriceDE(n);
+  }
+
   function renderLinks(type){
     const cfg = LINK_TYPES[type];
     const wrap = el(cfg.listElId);
@@ -1208,7 +1222,7 @@
     if(type === 'finca'){
       entry.checkIn = el('mp-finca-checkin').value || null;
       entry.checkOut = el('mp-finca-checkout').value || null;
-      entry.priceTotal = el('mp-finca-price').value.trim() || null;
+      entry.priceTotal = normalizePriceInput(el('mp-finca-price').value);
     }
 
     state.links[type][storageKey] = entry;
@@ -1261,19 +1275,19 @@
     entry.location = location || null;
     entry.note = note || null;
     if(type === 'finca'){
-      const priceTotal = document.getElementById('ed-priceTotal-'+storageKey).value.trim();
+      const priceTotal = normalizePriceInput(document.getElementById('ed-priceTotal-'+storageKey).value);
       const bedrooms = document.getElementById('ed-bedrooms-'+storageKey).value.trim();
       const beds = document.getElementById('ed-beds-'+storageKey).value.trim();
       const checkIn = document.getElementById('ed-checkIn-'+storageKey).value;
       const checkOut = document.getElementById('ed-checkOut-'+storageKey).value;
-      entry.priceTotal = priceTotal || null;
+      entry.priceTotal = priceTotal;
       entry.bedrooms = bedrooms || null;
       entry.beds = beds || null;
       entry.checkIn = checkIn || null;
       entry.checkOut = checkOut || null;
     } else {
-      const price = document.getElementById('ed-price-'+storageKey).value.trim();
-      entry.price = price || null;
+      const price = normalizePriceInput(document.getElementById('ed-price-'+storageKey).value);
+      entry.price = price;
       entry.outDep = document.getElementById('ed-outDep-'+storageKey).value || null;
       entry.outArr = document.getElementById('ed-outArr-'+storageKey).value || null;
       entry.retDep = document.getElementById('ed-retDep-'+storageKey).value || null;
